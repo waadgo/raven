@@ -1,5 +1,6 @@
 # RAVEN
 
+### IMPORTANT NOTE: RAVEN was trained on different modality images denoised with FONDUE (FONDUE_LT). It is recommended to denoise them first with FONDUE, as performance was not measured on other denoising methods (nor on non-denoised images) 
 Install the recorded Python dependencies, extract the Zenodo checkpoint archive at the repository
 root, and run either root-level entry point.  It contains no raw MRI volumes
 or HDF5 training data.
