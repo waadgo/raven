@@ -12,7 +12,7 @@ result in a scientific analysis.
 
 | Path | Purpose |
 | --- | --- |
-| `inference.py` | Latest v18 inference entry point used by the audited RAVEN v1.3 image. |
+| `inference.py` | Latest v18 inference entry point used by the audited RAVEN v1.3 SIF image (to be added in a future release). |
 | `train.py` | Root-level training entry point (the portable name for `main_hdf5_3d_v6_5.py`). |
 | `configs/raven.yaml` | v18 inference model configuration. |
 | `configs/raven_*.yaml` | Eight historical training configuration proxies with portable manifest paths. |
