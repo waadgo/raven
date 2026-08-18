@@ -68,7 +68,7 @@ Continuous MRI intensities use the selected interpolation (linear by default).
 
 Outside the audited image, `TORCH_HOME` points torchvision to its local cache.
 If `weights/torch/hub/checkpoints/vgg16-397923af.pth` is absent, torchvision
-may download it on first use.  Do not commit that cache.
+may download it on first use. 
 
 ## Training
 
