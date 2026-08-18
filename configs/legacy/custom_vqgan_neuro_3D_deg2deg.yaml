@@ -1,0 +1,54 @@
+model:
+  base_learning_rate: 4.5e-6
+  target: taming.models.autoencoders.VQModel3D
+  params:
+    embed_dim: 1
+    n_embed: 8192
+    ddconfig:
+      double_z: False
+      z_channels: 1
+      resolution: 96
+      in_channels: 1
+      out_ch: 1
+      ch: 64
+      ch_mult: [1,2,4]
+      num_res_blocks: 2
+      attn_resolutions: []
+      dropout: 0.0
+    lossconfig:
+      target: taming.modules.losses.vqperceptual.VQLPIPSWithDiscriminator3D
+      params:
+        disc_conditional: False
+        disc_in_channels: 1
+        disc_start: 1500  #reduced by factor of 8 to 1000 due to the accumulate grad batches. One global real iterations is 8 tqdm iterations
+        disc_weight: 0.8
+        codebook_weight: 1.0
+    trainconfig:
+      ae_mode: 'deg2deg' #options are 'gt2gt', 'deg2deg' or 'deg2gt'
+      downscaling_factors: [1, 2, 3] #downscaling factors in case of degradation is applied (deg2deg or deg2gt)
+
+
+data:
+  target: main_hdf5_3d.DataModuleFromConfig3D
+  params:
+    batch_size: 1
+    num_workers: 10
+    train:
+      target: main_hdf5_3d.AsegDatasetWithAugmentation3D
+      params:
+        dataset_paths_files:
+          - /home/walterag/projects/def-zeighami/walterag/superresolution/datasets/RAVEN_LDM_3D/train_hdf5_3d.txt
+    validation: 
+      target: main_hdf5_3d.AsegDatasetWithAugmentation
+      params:
+        dataset_paths_files:
+          - /home/walterag/projects/def-zeighami/walterag/superresolution/datasets/RAVEN_LDM_3D/val_hdf5_3d.txt
+        transforms: null
+
+lightning:
+  trainer:
+    max_epochs: 50
+    val_check_interval: 1000  # You can keep this if you want or remove it if not using PL's built-in val logic. Default: 500
+    precision: 16
+    accumulate_grad_batches: 8
+  

@@ -1,0 +1,62 @@
+model:
+  #Params based on KL/F4 FROM https://github.com/CompVis/latent-diffusion/blob/main/models/first_stage_models/kl-f4/config.>
+  base_learning_rate: 5e-6
+  target: taming.models.autoencoders.AutoencoderKL3D
+  params:
+    monitor: val_rec_loss
+    embed_dim: 1
+    ddconfig:
+      double_z: True
+      z_channels: 1
+      resolution: 192
+      in_channels: 1
+      out_ch: 1
+      ch: 96
+      ch_mult: [1,2,4]
+      num_res_blocks: 2
+      attn_resolutions: []
+      dropout: 0.0
+    lossconfig:
+      target: taming.modules.losses.contperceptual.LPIPSWithDiscriminator3D_v7
+      params:
+        disc_conditional: False
+        disc_in_channels: 1
+        disc_start: 4000  #reduced by factor of 8 to 1000 due to the accumulate grad batches. One global real iterations is>
+        kl_weight: 1.0e-06
+        disc_weight: 0.5
+        num_channels: 32
+    trainconfig:
+      ae_mode: 'deg2gt' #options are 'gt2gt', 'deg2deg' or 'deg2gt'
+      downscaling_factors: [1, 2, 3, 4] #downscaling factors in case of degradation is applied (deg2deg or deg2gt)
+      accumulate_grad_batches_g: 8 #accumulate gradient for generator
+      accumulate_grad_batches_d: 8 #accumulate gradient for discriminator
+      clip_gradients: true
+      gradient_clip_val: 1.0
+      gradient_clip_algorithm: 'norm'  # Options: 'norm' or 'value'
+
+data:
+  target: main_hdf5_3d_v6_3.DataModuleFromConfig3D
+  params:
+    batch_size: 1
+    num_workers: 10
+    lazy_loading: false
+    train:
+      target: main_hdf5_3d_v6_3.AsegDatasetWithAugmentation3D
+      params:
+        dataset_paths_files:
+          - /home/walterag/projects/def-zeighami/walterag/superresolution/datasets/RAVEN_LDM_3D_v4_aniso/train_3D_v4_aniso.txt
+    validation:
+      target: main_hdf5_3d_v6_3.AsegDatasetWithAugmentation3D
+      params:
+        dataset_paths_files:
+          - /home/walterag/projects/def-zeighami/walterag/superresolution/datasets/RAVEN_LDM_3D_v4_aniso/val_3D_v4_aniso.txt
+        transforms: null
+
+lightning:
+  trainer:
+    max_epochs: 70
+    val_check_interval: 20000  # You can keep this if you want or remove it if not using PL's built-in val logic. Default: >    precision: 16
+    #accumulate_grad_batches: 1
+    precision: 32
+    accelerator: gpu
+    devices: -1

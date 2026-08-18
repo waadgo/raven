@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "archive_layout": "Extract the Zenodo archive at the repository root; it must create this checkpoints directory.",
+  "primary_inference_checkpoint": "raven.ckpt",
+  "selection_rule": "Retain exactly one checkpoint per distinct generator architecture. Select the lowest finite val_rec_loss within the intended lineage for that architecture; do not compare losses across different objectives, degradation modes, or continuation contexts.",
+  "artifacts": [
+    {
+      "filename": "raven.ckpt",
+      "architecture_key": "AutoencoderKL3DV5:f2:ch64:resolution192:resizing_pos=1,0,0",
+      "inference_runtime": "v1.3 AutoencoderKL3DMRI with the image-observed non-strict load",
+      "training_config": "configs/raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_gan_finetune.yaml",
+      "source_log_checkpoint": "logs/2025-06-18T01-31-51_raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_gan_finetune/checkpoints/epoch=000022-step=248423-val_rec_loss=0.1845.ckpt",
+      "selection": "Primary intended f2 64-channel model and lowest finite validation reconstruction loss in the final GAN fine-tune lineage.",
+      "val_rec_loss": 0.1845,
+      "size_bytes": 650272374,
+      "sha256": "b9bb02305ad8df49295153f84f481557b6d167dcfa8838f024d34b80f2d12eee"
+    },
+    {
+      "filename": "raven_f2_v3_best.ckpt",
+      "architecture_key": "AutoencoderKL3DV3:f2:ch64:resolution96:resizing_pos=1,0,0",
+      "training_config": "configs/raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_v2.yaml",
+      "source_log_checkpoint": "logs/2025-05-28T12-30-22_raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_v2/checkpoints/epoch=000011-step=129612-val_rec_loss=0.2556.ckpt",
+      "selection": "Lowest finite validation reconstruction loss retained for the AutoencoderKL3DV3 f2 predecessor architecture.",
+      "val_rec_loss": 0.2556,
+      "size_bytes": 648159324,
+      "sha256": "0af58bba5576e89f49ea62dcbfc7c4822f49aeddf5f4fc59e21d9b2fb6b94750"
+    },
+    {
+      "filename": "raven_f2_v5_nfg32_best.ckpt",
+      "architecture_key": "AutoencoderKL3DV5:f2:ch32:resolution192:resizing_pos=1,0,0",
+      "training_config": "configs/raven_f2_nfg32_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5.yaml",
+      "source_log_checkpoint": "logs/2025-05-31T12-52-22_raven_f2_nfg32_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5/checkpoints/epoch=000020-step=226821-val_rec_loss=0.2658.ckpt",
+      "selection": "Lowest finite validation reconstruction loss retained for the 32-channel f2 AEv5 generator architecture.",
+      "val_rec_loss": 0.2658,
+      "size_bytes": 307051322,
+      "sha256": "891680f76e80d2c6c4da0b6324a9268c881049d89ef4ad2c37b7bbd1cdf7fbb0"
+    },
+    {
+      "filename": "raven_f4_v5_best.ckpt",
+      "architecture_key": "AutoencoderKL3DV5:f4:ch64:resolution192:resizing_pos=1,1,0",
+      "training_config": "configs/raven_f4_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5.yaml",
+      "source_log_checkpoint": "logs/2025-05-31T12-48-11_raven_f4_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5/checkpoints/epoch=000029-step=324030-val_rec_loss=0.3182.ckpt",
+      "selection": "Lowest finite validation reconstruction loss retained for the f4 architecture with its distinct resizing position.",
+      "val_rec_loss": 0.3182,
+      "size_bytes": 676827144,
+      "sha256": "d8576007d0895b8f6c5c919475deed5bf98bd2aaabf7e1bb4ef188774a71b3ca"
+    }
+  ],
+  "excluded_same_architecture_or_noncomparable_variants": [
+    "The pre-GAN f2 64-channel AEv5, learning-rate-ratio, warm-up, and no-degradation variants are not duplicate Zenodo artifacts. Their objectives or continuation contexts differ, and they do not define distinct generator architectures.",
+    "The no-degradation validation loss is not compared with degraded-to-ground-truth reconstruction losses."
+  ]
+}

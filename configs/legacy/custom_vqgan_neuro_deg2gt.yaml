@@ -1,0 +1,87 @@
+model:
+  base_learning_rate: 4.5e-6
+  target: taming.models.autoencoders.VQModel
+  params:
+    embed_dim: 1
+    n_embed: 8192
+    ddconfig:
+      double_z: False
+      z_channels: 1
+      resolution: 192
+      in_channels: 1
+      out_ch: 1
+      ch: 160
+      ch_mult: [1,2,4]
+      num_res_blocks: 2
+      attn_resolutions: []
+      dropout: 0.0
+    lossconfig:
+      target: taming.modules.losses.vqperceptual.VQLPIPSWithDiscriminator
+      params:
+        disc_conditional: False
+        disc_in_channels: 1
+        disc_start: 10000
+        disc_weight: 0.8
+        codebook_weight: 1.0
+    trainconfig:
+      ae_mode: 'deg2gt' #options are 'gt2gt', 'deg2deg' or 'deg2gt'
+      downscaling_factors: [1, 2, 3, 4] #downscaling factors in case of degradation is applied (deg2deg or deg2gt)
+
+
+data:
+  target: main_hdf5.DataModuleFromConfig
+  params:
+    batch_size: 12
+    num_workers: 10
+    train:
+      target: main_hdf5.AsegDatasetWithAugmentation
+      params:
+        dataset_paths_files:
+          - /home/walterag/projects/def-zeighami/walterag/superresolution/datasets/RAVEN_v5/train_paths.txt
+    validation: 
+      target: main_hdf5.AsegDatasetWithAugmentation
+      params:
+        dataset_paths_files:
+          - /home/walterag/projects/def-zeighami/walterag/superresolution/datasets/RAVEN_v5/val_paths.txt
+        transforms: null
+
+lightning:
+  trainer:
+    max_epochs: 10
+    val_check_interval: 25000  # You can keep this if you want or remove it if not using PL's built-in val logic
+  #   accumulate_grad_batches: 1
+  # logger:
+  #   target: "pytorch_lightning.loggers.TensorBoardLogger"
+  #   params:
+  #     name: "tensorboard_logger"
+  #     save_dir: "/home/walterag/projects/def-zeighami/walterag/superresolution/networks/taming-transformers/logs"
+  # modelcheckpoint:
+  #   target: "pytorch_lightning.callbacks.ModelCheckpoint"
+  #   params:
+  #     monitor: "val/rec_loss"  # Metric to monitor for saving the best model
+  #     dirpath: "/home/walterag/projects/def-zeighami/walterag/superresolution/networks/taming-transformers/checkpoints"  # Directory to save checkpoints
+  #     filename: "model-{epoch:06}-{val_rec_loss:.2f}"  # Checkpoint filename format
+  #     save_top_k: 3  # Save top 3 checkpoints based on the monitored metric
+  #     mode: "min"  # "min" for loss metrics, "max" for accuracy or other positive metrics
+  # callbacks:
+  #   setup_callback:
+  #     target: "main_hdf5.SetupCallback"
+  #     params:
+  #       resume: null  # Will be overridden by command-line arguments
+  #       now: null  # Will be set dynamically in the script
+  #       logdir: null  # Will be set dynamically in the script
+  #       ckptdir: null  # Will be set dynamically in the script
+  #       cfgdir: null  # Will be set dynamically in the script
+  #       config: null  # Will be set dynamically in the script
+  #       lightning_config: null  # Will be set dynamically in the script
+  #   image_logger:
+  #     target: "main_hdf5.ImageLogger"
+  #     params:
+  #       batch_frequency: 5000
+  #       max_images: 4
+  #       clamp: True
+  #   learning_rate_logger:
+  #     target: "pytorch_lightning.callbacks.LearningRateMonitor"
+  #     params:
+  #       logging_interval: "step"
+  #       # log_momentum: True  # Uncomment if you wish to log momentum

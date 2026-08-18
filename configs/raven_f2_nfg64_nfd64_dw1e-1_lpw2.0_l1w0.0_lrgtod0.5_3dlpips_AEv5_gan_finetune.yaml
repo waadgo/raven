@@ -60,7 +60,7 @@ model:
 
 # --- Data Config --- (Should remain the same)
 data:
-  target: main_hdf5_3d_v6_5.DataModuleFromConfig3D
+  target: train.DataModuleFromConfig3D
   # ... (keep identical to original) ...
   params:
     batch_size: 1
@@ -68,17 +68,15 @@ data:
     lazy_loading: False
     crop_size: [160, 32, 160]
     train:
-      target: main_hdf5_3d_v6_5.AsegDatasetWithAugmentation3D_v2
+      target: train.AsegDatasetWithAugmentation3D_v2
       params:
         dataset_paths_files:
-          - /home/walterag/projects/def-zeighami/walterag/superresolution/datasets/RAVEN_LDM_3D_v4_aniso/train_3D_v4_aniso.txt
-          # - /data/dadmah/gonwal2/Documents/SuperResolution/datasets/RAVEN_LDM_3D_v4_aniso/train_3D_v4_aniso.txt
+          - data/manifests/train.txt
     validation:
-      target: main_hdf5_3d_v6_5.AsegDatasetWithAugmentation3D_v2
+      target: train.AsegDatasetWithAugmentation3D_v2
       params:
         dataset_paths_files:
-          - /home/walterag/projects/def-zeighami/walterag/superresolution/datasets/RAVEN_LDM_3D_v4_aniso/val_3D_v4_aniso.txt
-          #- /data/dadmah/gonwal2/Documents/SuperResolution/datasets/RAVEN_LDM_3D_v4_aniso/val_3D_v4_aniso.txt
+          - data/manifests/val.txt
         transforms: null
 
 # --- Lightning Config --- (Should remain mostly the same)

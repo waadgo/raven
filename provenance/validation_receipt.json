@@ -1,0 +1,69 @@
+{
+  "bundle": ".",
+  "details": {
+    "portable_configs": [
+      "raven_f2_nfg32_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5.yaml",
+      "raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_gan_finetune.yaml",
+      "raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_test_afterwarmup.yaml",
+      "raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5.yaml",
+      "raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_v2.yaml",
+      "raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5.yaml",
+      "raven_f2_nodegrade_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5.yaml",
+      "raven_f4_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5.yaml"
+    ],
+    "runs": {
+      "2025-05-28T12-30-22_raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_v2": {
+        "bytes": 8547311947,
+        "checkpoint_count": 13,
+        "file_count": 15
+      },
+      "2025-05-31T12-47-50_raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5": {
+        "bytes": 11732089071,
+        "checkpoint_count": 18,
+        "file_count": 20
+      },
+      "2025-05-31T12-47-50_raven_f2_nodegrade_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5": {
+        "bytes": 11734475893,
+        "checkpoint_count": 18,
+        "file_count": 20
+      },
+      "2025-05-31T12-48-11_raven_f4_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5": {
+        "bytes": 21028703166,
+        "checkpoint_count": 31,
+        "file_count": 33
+      },
+      "2025-05-31T12-52-22_raven_f2_nfg32_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5": {
+        "bytes": 6788930310,
+        "checkpoint_count": 22,
+        "file_count": 24
+      },
+      "2025-06-16T14-59-55_raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5": {
+        "bytes": 3258122677,
+        "checkpoint_count": 5,
+        "file_count": 7
+      },
+      "2025-06-17T15-07-23_raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_test_afterwarmup": {
+        "bytes": 651744870,
+        "checkpoint_count": 1,
+        "file_count": 3
+      },
+      "2025-06-18T01-31-51_raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_gan_finetune": {
+        "bytes": 16948537937,
+        "checkpoint_count": 26,
+        "file_count": 28
+      }
+    },
+    "totals": {
+      "bytes": 80689915871,
+      "checkpoint_count": 134,
+      "file_count": 150,
+      "hdf5_payload_count": 0,
+      "png_count": 0,
+      "run_count": 8
+    }
+  },
+  "errors": [],
+  "runtime_imports": true,
+  "status": "passed",
+  "validated_utc": "2026-08-12T21:04:31.450924+00:00"
+}

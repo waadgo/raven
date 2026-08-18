@@ -1,0 +1,21 @@
+# Exact package versions observed inside raven_v1_3.sif on 2026-08-13.
+#
+# This file is an environment receipt. It is not guaranteed to work as a
+# direct pip requirements file because CUDA-tagged PyTorch packages require a
+# compatible driver and may require the PyTorch CUDA package index.
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+pytorch-lightning==1.9.5
+numpy==1.26.4
+einops==0.3.0
+h5py==3.10.0
+matplotlib==3.8.4
+nibabel==5.2.1
+omegaconf==2.1.1
+Pillow==10.3.0
+PyYAML==6.0.1
+requests==2.31.0
+scikit-image==0.22.0
+scipy==1.11.4
+SimpleITK==2.4.0
+tqdm==4.66.4

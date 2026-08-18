@@ -1,0 +1,179 @@
+Bootstrap: docker
+From: pytorch/pytorch:2.11.0-cuda12.8-cudnn9-runtime
+
+%labels
+    Author Walter Adame-Gonzalez
+    Image raven_v1_3
+    EmbeddedModel raven
+    SourceScript autoencoder_eval_3D_patches_v18_cpuaware_cascade.py
+
+%help
+    Self-contained raven v1.3 super-resolution inference image.
+
+    Citation:
+      Please cite:
+      RAVEN: Robust, generalizable, multi-resolution structural MRI upsampling using Autoencoders.
+      Walter Adame-Gonzalez, Roqaie Moqadam, Yashar Zeighami, Mahsa Dadar.
+      DOI: https://doi.org/10.1101/2025.09.22.677945
+
+    Embedded model:
+      raven
+
+    Usage:
+      apptainer run raven_v1_3.sif --in_name /path/to/input.nii.gz --out_name /path/to/output.nii.gz --uf_w 2 --uf_h 2 --uf_z 1
+      apptainer run raven_v1_3.sif --in_name /path/to/input.mnc --out_name /path/to/output.mnc --no_cuda --cpu_threads auto --num_workers auto --batch_size auto
+      apptainer run raven_v1_3.sif --help
+      apptainer exec raven_v1_3.sif raven --help
+
+    Notes:
+      - GPU acceleration is available with: apptainer run --nv raven_v1_3.sif ...
+      - The embedded checkpoint and config default to raven.ckpt and raven.yaml, but all CLI options remain exposed.
+
+%setup
+    set -eux
+    ROOTFS="${APPTAINER_ROOTFS:-${SINGULARITY_ROOTFS:-}}"
+    mkdir -p "${ROOTFS}/data" "${ROOTFS}/scratch" "${ROOTFS}/scratch20"
+
+%files
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/autoencoder_eval_3D_patches_v18_cpuaware_cascade.py /opt/raven/autoencoder_eval_3D_patches_v18_cpuaware_cascade.py
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/utils_v2.py /opt/raven/utils_v2.py
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/setup.py /opt/raven/setup.py
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/main_hdf5.py /opt/raven/main_hdf5.py
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/data_loader /opt/raven/data_loader
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/taming /opt/raven/taming
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/ldm /opt/raven/ldm
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/checkpoints/raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_gan_finetune.ckpt /opt/raven/checkpoints/raven.ckpt
+    /data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers3d_local/configs/raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_gan_finetune.yaml /opt/raven/configs/raven.yaml
+
+%environment
+    export APP_ROOT=/opt/raven
+    export PYTHONNOUSERSITE=1
+    export PYTHONPATH=/opt/raven
+    export TORCH_HOME=/opt/raven/torch-cache
+    export MPLBACKEND=Agg
+    export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
+
+%post
+    set -eux
+    export PYTHONPATH=/opt/raven
+    export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
+
+    python -m pip install --break-system-packages --no-cache-dir --prefer-binary \
+        numpy==1.26.4 \
+        einops==0.3.0 \
+        h5py==3.10.0 \
+        matplotlib==3.8.4 \
+        nibabel==5.2.1 \
+        omegaconf==2.1.1 \
+        Pillow==10.3.0 \
+        pytorch-lightning==1.9.5 \
+        PyYAML==6.0.1 \
+        requests==2.31.0 \
+        scikit-image==0.22.0 \
+        scipy==1.11.4 \
+        SimpleITK==2.4.0 \
+        tqdm==4.66.4
+
+    python -m pip install --break-system-packages --no-cache-dir /opt/raven
+
+    cat >/opt/raven/sitecustomize.py <<'EOF'
+import torch
+
+_original_torch_load = torch.load
+
+def _torch_load_trusted_default(*args, **kwargs):
+    kwargs.setdefault("weights_only", False)
+    return _original_torch_load(*args, **kwargs)
+
+torch.load = _torch_load_trusted_default
+EOF
+
+    export TORCH_HOME=/opt/raven/torch-cache
+    python - <<'PY'
+import os
+from pathlib import Path
+from torchvision import models
+from taming.util import get_ckpt_path
+
+os.environ["TORCH_HOME"] = "/opt/raven/torch-cache"
+models.vgg16(weights=models.VGG16_Weights.IMAGENET1K_V1)
+lpips_ckpt = get_ckpt_path("vgg_lpips", "/opt/raven/taming/modules/autoencoder/lpips", check=True)
+
+cache_files = sorted(str(p) for p in Path(os.environ["TORCH_HOME"]).rglob("vgg16-*.pth"))
+print("\n".join(cache_files))
+print(lpips_ckpt)
+PY
+
+    cat >/usr/local/bin/raven <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+APP_ROOT=/opt/raven
+export APP_ROOT
+export PYTHONNOUSERSITE=1
+export PYTHONPATH="${APP_ROOT}"
+export TORCH_HOME="${APP_ROOT}/torch-cache"
+export MPLBACKEND=Agg
+export MPLCONFIGDIR="${TMPDIR:-/tmp}/matplotlib-raven"
+export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
+mkdir -p "${MPLCONFIGDIR}"
+args=("$@")
+has_option() {
+  local option="$1"
+  local arg
+  for arg in "${args[@]}"; do
+    if [[ "${arg}" == "${option}" || "${arg}" == "${option}="* ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+if ! has_option --name; then
+  args+=(--name raven)
+fi
+if ! has_option --model_path; then
+  args+=(--model_path "${APP_ROOT}/checkpoints")
+fi
+printf '%s\n' \
+  'Citation notice:' \
+  'Please cite RAVEN: Robust, generalizable, multi-resolution structural MRI upsampling using Autoencoders.' \
+  'Walter Adame-Gonzalez, Roqaie Moqadam, Yashar Zeighami, Mahsa Dadar.' \
+  'DOI: https://doi.org/10.1101/2025.09.22.677945' \
+  ''
+cd "${APP_ROOT}"
+exec python -s "${APP_ROOT}/autoencoder_eval_3D_patches_v18_cpuaware_cascade.py" "${args[@]}"
+EOF
+    chmod +x /usr/local/bin/raven
+
+    python - <<'PY'
+import argparse
+import logging
+import os
+import sys
+import torch
+
+os.environ["TORCH_HOME"] = "/opt/raven/torch-cache"
+os.chdir("/opt/raven")
+sys.path.insert(0, "/opt/raven")
+
+from utils_v2 import model_loading_wizard_ae_v2
+
+logger = logging.getLogger("raven-build-check")
+logger.setLevel(logging.INFO)
+logger.addHandler(logging.StreamHandler(sys.stdout))
+
+args = argparse.Namespace(
+    name="raven",
+    model_path="/opt/raven/checkpoints",
+    no_cuda=True,
+    batch_size=1,
+    use_ema=False,
+    device=torch.device("cpu"),
+)
+model, params_model, is_film = model_loading_wizard_ae_v2(args, logger)
+print(type(model).__name__)
+print(params_model["device"])
+print(is_film)
+PY
+
+%runscript
+    exec /usr/local/bin/raven "$@"

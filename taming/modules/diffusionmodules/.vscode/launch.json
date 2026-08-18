@@ -1,0 +1,27 @@
+{
+    "name": "Python: Debug main_vqgan_vinn.py",
+    "type": "python",
+    "request": "launch",
+    "program": "/data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers/main_vqgan_vinn.py",
+    "console": "integratedTerminal",
+    "cwd": "/data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers",
+    "args": [
+        "--base", "vqgan_vinn_neuro.yaml",
+        "-t", "True",
+        "--gpus", "0,"
+    ],
+    "justMyCode": true,
+    "env": {
+        "PYTHONPATH": "/data/dadmah/gonwal2/Documents/SuperResolution/networks/taming-transformers/",
+        "NCCL_DEBUG": "INFO"
+    },
+    "configurations": [
+        
+        
+
+
+
+
+
+    ]
+}

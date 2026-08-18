@@ -340,6 +340,12 @@ def get_parser(**parser_kwargs):
     parser = argparse.ArgumentParser(**parser_kwargs)
     parser.add_argument("-n", "--name", type=str, default="", help="postfix for logdir")
     parser.add_argument("-r", "--resume", type=str, default="", help="resume from logdir or checkpoint")
+    parser.add_argument(
+        "--resume-training-state",
+        type=str,
+        default="",
+        help="restore Lightning epoch/global-step/optimizer state from a checkpoint",
+    )
     parser.add_argument("-b", "--base", nargs="*", metavar="base_config.yaml",
                         default=list(), help="paths to base configs. Loaded left-to-right.")
     parser.add_argument("-t", "--train", type=str2bool, default=False, help="train (True/False)")
@@ -868,6 +874,11 @@ if __name__ == "__main__":
     parser = get_parser()
     opt, unknown = parser.parse_known_args()
 
+    if opt.resume and opt.resume_training_state:
+        raise ValueError("--resume and --resume-training-state are mutually exclusive")
+    if opt.resume_training_state and not os.path.isfile(opt.resume_training_state):
+        raise ValueError(f"Cannot find stateful resume checkpoint: {opt.resume_training_state}")
+
     logdir, nowname, ckptdir, cfgdir = setup_logging_and_config(opt)
     seed_everything(opt.seed)
 
@@ -969,7 +980,7 @@ if __name__ == "__main__":
 
         default_callbacks_cfg = {
             "setup_callback": {
-                "target": "main_hdf5_3d_v6_3_FiLM.SetupCallback",
+                "target": "main_hdf5_3d_v6_5.SetupCallback",
                 "params": {
                     "resume": opt.resume,
                     "now": now,
@@ -981,15 +992,15 @@ if __name__ == "__main__":
                 }
             },
             "image_logger": {
-                "target": "main_hdf5_3d_v6_3_FiLM.ImageLogger3D",
+                "target": "main_hdf5_3d_v6_5.ImageLogger3D",
                 "params": {
-                    "batch_frequency": 50,
+                    "batch_frequency": 1000,
                     "max_images": 4,
                     "clamp": True
                 }
             },
             "custom_tqdm_bar": {
-                "target": "main_hdf5_3d_v6_3_FiLM.CustomTQDMProgressBar",  # adjust this path accordingly
+                "target": "main_hdf5_3d_v6_5.CustomTQDMProgressBar",  # adjust this path accordingly
                 "params": {
                     "refresh_rate": 1
                 }
@@ -1074,7 +1085,8 @@ if __name__ == "__main__":
         # ----------------------------------------------------------------------
         if opt.train:
             try:
-                trainer.fit(model, data, ckpt_path=getattr(opt, "resume_from_checkpoint", None))
+                stateful_ckpt = opt.resume_training_state or getattr(opt, "resume_from_checkpoint", None)
+                trainer.fit(model, data, ckpt_path=stateful_ckpt)
                 # trainer.fit(model, data, ckpt_path=opt.resume)
             except Exception:
                 melk()

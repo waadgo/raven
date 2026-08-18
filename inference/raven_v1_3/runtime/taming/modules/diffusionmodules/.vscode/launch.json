@@ -1,0 +1,27 @@
+{
+    "name": "Python: Debug main_vqgan_vinn.py",
+    "type": "python",
+    "request": "launch",
+    "program": "${workspaceFolder}/main_vqgan_vinn.py",
+    "console": "integratedTerminal",
+    "cwd": "${workspaceFolder}",
+    "args": [
+        "--base", "vqgan_vinn_neuro.yaml",
+        "-t", "True",
+        "--gpus", "0,"
+    ],
+    "justMyCode": true,
+    "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "NCCL_DEBUG": "INFO"
+    },
+    "configurations": [
+        
+        
+
+
+
+
+
+    ]
+}

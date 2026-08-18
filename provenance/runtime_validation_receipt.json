@@ -1,0 +1,48 @@
+{
+  "checkpoints": [
+    {
+      "epoch": 22,
+      "generator_nonfinite_values": 0,
+      "generator_tensor_count": 208,
+      "global_step": 248423,
+      "path": "logs/2025-06-18T01-31-51_raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_gan_finetune/checkpoints/epoch=000022-step=248423-val_rec_loss=0.1845.ckpt"
+    },
+    {
+      "epoch": 24,
+      "generator_nonfinite_values": 0,
+      "generator_tensor_count": 208,
+      "global_step": 270025,
+      "path": "logs/2025-06-18T01-31-51_raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_gan_finetune/checkpoints/last.ckpt"
+    },
+    {
+      "epoch": 0,
+      "generator_nonfinite_values": 0,
+      "generator_tensor_count": 208,
+      "global_step": 10801,
+      "path": "logs/2025-06-17T15-07-23_raven_f2_nfg64_nfd64_dw1e-1_lpw2.0_l1w0.0_lrgtod0.5_3dlpips_AEv5_test_afterwarmup/checkpoints/last.ckpt"
+    },
+    {
+      "epoch": 15,
+      "generator_nonfinite_values": 0,
+      "generator_tensor_count": 208,
+      "global_step": 172816,
+      "path": "logs/2025-05-31T12-47-50_raven_f2_nfg64_nfd64_dw5e0_lpw2.0_l1w0.0_lrgtod0.05_3dlpips_AEv5/checkpoints/epoch=000015-step=172816-val_rec_loss=0.2399.ckpt"
+    }
+  ],
+  "errors": [],
+  "full_forward": {
+    "requested": true,
+    "status": "passed",
+    "default_hdf5_patch_shape": [
+      192,
+      192,
+      32
+    ],
+    "inference_fixture_patch_shape": [
+      32,
+      32,
+      8
+    ]
+  },
+  "status": "passed"
+}
