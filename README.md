@@ -13,18 +13,11 @@ result in a scientific analysis.
 | Path | Purpose |
 | --- | --- |
 | `inference.py` | Latest v18 inference entry point used by the audited RAVEN v1.3 image. |
-| `inference_runtime/` | Vendored v1.3 model and helper modules required by `inference.py`. |
 | `train.py` | Root-level training entry point (the portable name for `main_hdf5_3d_v6_5.py`). |
-| `train_launcher.py` | Optional safer launcher that distinguishes weights-only initialization from stateful resume. |
 | `configs/raven.yaml` | v18 inference model configuration. |
 | `configs/raven_*.yaml` | Eight historical training configuration proxies with portable manifest paths. |
 | `checkpoints/` | Zenodo payload destination; its manifest identifies one selected checkpoint per network architecture. |
 | `data_generation/` | NIfTI-to-HDF5 preparation and manifest-building utilities. |
-| `inference/raven_v1_3/` | Preserved audited image-source snapshot and checksum provenance. |
-
-The large `logs/`, HDF5 datasets, downloaded VGG16 cache, generated outputs,
-and `*.ckpt` files are ignored by Git.  They should not be added to a GitHub
-repository containing this source release.
 
 ## Installation
 
@@ -47,34 +40,17 @@ is supported with `--no_cuda`.
 
 ## Download the Zenodo checkpoints
 
-Create `raven_checkpoints.zip` so that it contains a top-level `checkpoints/`
-directory (not only loose `.ckpt` files).  Replace the placeholder record ID
-once the Zenodo record is published.  Extracting to `.` then places the
-payload at the required `checkpoints/` path.
-
 ```bash
 # Placeholder URL: replace <ZENODO_RECORD_ID> before publishing this README.
-wget -O raven_checkpoints.zip \
+wget -O checkpoints.zip \
   "https://zenodo.org/records/<ZENODO_RECORD_ID>/files/raven_checkpoints.zip?download=1"
 
-# For a file copied from another machine instead, use:
-# cp /path/to/raven_checkpoints.zip raven_checkpoints.zip
-
-unzip -q raven_checkpoints.zip -d .
-test -f checkpoints/raven.ckpt
-(cd checkpoints && sha256sum --check checkpoints.sha256)
+unzip -q checkpoints.zip -d .
 ```
 
-`checkpoints/raven.ckpt` is the default v18 inference checkpoint.  The archive
-also includes one selected checkpoint for each other distinct generator
-architecture.  See `checkpoints/checkpoint_manifest.json` for source lineage,
-SHA-256 values, and the selection rationale.
+`checkpoints/raven.ckpt` is the default v18 inference checkpoint.
 
 ## Inference
-
-The root script is the v18 source used by the latest audited RAVEN v1.3 image.
-It deliberately imports `inference_runtime/` before the historical training
-modules, because the v18 image uses the newer `AutoencoderKL3DMRI` runtime.
 
 ```bash
 TORCH_HOME="$PWD/weights/torch" \
@@ -119,36 +95,9 @@ python train.py \
   --train True --no-test True
 ```
 
-`train.py` is intentionally the historical script under its requested public
-name.  For clear checkpoint semantics and a preflight, use the optional
-wrapper instead:
-
-```bash
-python train_launcher.py --dry-run
-python train_launcher.py --init-checkpoint checkpoints/raven.ckpt
-# A stateful Lightning continuation uses --resume-checkpoint instead.
-```
-
 The eight training YAML files are best-matched central configuration proxies:
 none of the historical runs saved a run-local YAML.  They are suitable for
 reproducible starting points, not proof of exactly how every archived run was
 launched.  Read `configs/README.md` before comparing their losses.
 
-## Integrity and provenance
 
-```bash
-# Verifies static source files installed by this release.
-sha256sum --check SHA256SUMS
-
-# Does not require the private experiment archive or optional checkpoints.
-python tests/validate_bundle.py .
-
-# Requires and hashes the extracted Zenodo checkpoint payload.
-python tests/validate_bundle.py . --verify-checkpoints
-```
-
-The latest image-source snapshot is retained under `inference/raven_v1_3/`.
-Its README records the image hash, package receipt, privacy-only redactions,
-v18 geometry/intensity contract, and the observed non-strict checkpoint load
-warning (25 missing keys for later MRI-conditioning modules).  This repository
-preserves that behavior; it does not claim those later modules were trained.
