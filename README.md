@@ -22,11 +22,10 @@ result in a scientific analysis.
 ## Installation
 
 Use Python 3.10 in an isolated environment.  The requirements are a practical
-source-environment specification; the Apptainer image receipt under
-`inference/raven_v1_3/` remains the record for exact image parity.
+source-environment specification
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL> raven
+git clone https://github.com/waadgo/raven/ raven
 cd raven
 python -m venv .venv
 source .venv/bin/activate
@@ -41,9 +40,8 @@ is supported with `--no_cuda`.
 ## Download the Zenodo checkpoints
 
 ```bash
-# Placeholder URL: replace <ZENODO_RECORD_ID> before publishing this README.
 wget -O checkpoints.zip \
-  "https://zenodo.org/records/<ZENODO_RECORD_ID>/files/raven_checkpoints.zip?download=1"
+  "https://zenodo.org/records/21999063/files/checkpoints.zip?download=1"
 
 unzip -q checkpoints.zip -d .
 ```
@@ -67,8 +65,6 @@ For a CPU-only run, add `--no_cuda --cpu_threads auto --num_workers auto
 script can overwrite an existing requested output.  Image/header geometry and
 CLI scale values use `x,y,z`; NumPy patch sizes and strides use `Z,Y,X`.
 Continuous MRI intensities use the selected interpolation (linear by default).
-Do not use this default processing unchanged for label maps; discrete labels
-need nearest-neighbor interpolation and a separate scientific review.
 
 Outside the audited image, `TORCH_HOME` points torchvision to its local cache.
 If `weights/torch/hub/checkpoints/vgg16-397923af.pth` is absent, torchvision
